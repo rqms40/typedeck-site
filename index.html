@@ -15,11 +15,12 @@
 <link rel="icon" href="/img/icon-64.png">
 <link rel="apple-touch-icon" href="/img/icon-180.png">
 <link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/letters.js">
 <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts.css">
 <link rel="stylesheet" href="/style.css">
 </head>
-<body>
+<body class="home">
 <a class="skip" href="#main">Skip to content</a>
 
 <div class="pair">
@@ -28,14 +29,9 @@
       <a class="brand" href="/"><img src="/img/icon-64.png" width="32" height="32" alt="">Typedeck</a>
       <nav aria-label="Site"><a href="/privacy">Privacy</a><a href="/support">Support</a></nav>
     </header>
-    <div class="fit"><h1>See if two fonts belong&nbsp;together</h1></div>
+    <div class="fit"><h1>See if two fonts belong together</h1></div>
     <label class="pick"><span class="vh">Headline font</span><select id="headline-font"></select></label>
   </div>
-
-  <button class="shuffle" type="button">
-    <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5576 4L20.4551 4.97574C20.8561 5.41165 21.0566 5.62961 20.9861 5.81481C20.9155 6 20.632 6 20.0649 6C18.7956 6 17.2771 5.79493 16.1111 6.4733C15.3903 6.89272 14.8883 7.62517 14.0392 9M3 18H4.58082C6.50873 18 7.47269 18 8.2862 17.5267C9.00708 17.1073 9.50904 16.3748 10.3582 15"/> <path d="M19.5576 20L20.4551 19.0243C20.8561 18.5883 21.0566 18.3704 20.9861 18.1852C20.9155 18 20.632 18 20.0649 18C18.7956 18 17.2771 18.2051 16.1111 17.5267C15.2976 17.0534 14.7629 16.1815 13.6935 14.4376L10.7038 9.5624C9.63441 7.81853 9.0997 6.9466 8.2862 6.4733C7.47269 6 6.50873 6 4.58082 6H3"/></svg>
-    <span class="vh">Shuffle the fonts on this page</span>
-  </button>
 
   <div class="pale">
     <label class="pick"><span class="vh">Text font</span><select id="text-font"></select></label>
@@ -48,48 +44,57 @@
       <div class="swatches" role="group" aria-label="Colours"></div>
     </div>
   </div>
+
+  <div class="duo"><canvas id="duo" role="img" aria-label="Two glossy letters, one in each font. Drag to spin them."></canvas><img class="plain" src="/img/letter.webp" width="620" height="631" alt="" hidden></div>
+  <button class="shuffle" type="button">
+    <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5576 4L20.4551 4.97574C20.8561 5.41165 21.0566 5.62961 20.9861 5.81481C20.9155 6 20.632 6 20.0649 6C18.7956 6 17.2771 5.79493 16.1111 6.4733C15.3903 6.89272 14.8883 7.62517 14.0392 9M3 18H4.58082C6.50873 18 7.47269 18 8.2862 17.5267C9.00708 17.1073 9.50904 16.3748 10.3582 15"/> <path d="M19.5576 20L20.4551 19.0243C20.8561 18.5883 21.0566 18.3704 20.9861 18.1852C20.9155 18 20.632 18 20.0649 18C18.7956 18 17.2771 18.2051 16.1111 17.5267C15.2976 17.0534 14.7629 16.1815 13.6935 14.4376L10.7038 9.5624C9.63441 7.81853 9.0997 6.9466 8.2862 6.4733C7.47269 6 6.50873 6 4.58082 6H3"/></svg>
+    <span class="vh">Shuffle the fonts on this page</span>
+  </button>
 </div>
 
 <main id="main">
-  <section class="stage" aria-labelledby="stage-h">
+  <section class="stage" id="slide" aria-labelledby="stage-h">
+    <canvas width="72" height="41" aria-hidden="true"></canvas>
     <div class="head">
       <h2 id="stage-h">Put your words on it</h2>
       <p>Tap a word to switch its font. Drag the smaller line anywhere.</p>
     </div>
-    <div class="slide" id="slide">
-      <canvas width="72" height="41" aria-hidden="true"></canvas>
+    <div class="board" id="board">
       <div class="words" id="words"></div>
       <button class="verse" id="verse" type="button" aria-label="Psalm 66:4. Drag to move, or use the arrow keys.">Psalm 66:4</button>
     </div>
-    <div class="controls">
-      <div class="scenes" role="group" aria-label="Background"></div>
-      <label class="own">Your words<input id="own" type="text" maxlength="48" autocomplete="off" spellcheck="false" value="All the earth shall sing Your praise"></label>
+    <div class="desk">
+      <div class="ready" role="group" aria-label="Ready-made pairs"></div>
+      <div class="controls">
+        <label class="own">Your words<input id="own" type="text" maxlength="48" autocomplete="off" spellcheck="false" value="All the earth shall sing Your praise"></label>
+        <div class="scenes" role="group" aria-label="Background"></div>
+      </div>
     </div>
-    <div class="ready" role="group" aria-label="Ready-made pairs"></div>
-    <p class="aside">In the app you can also use your own photo, add more texts, pinch to resize, play the slide full screen, and share it in 16:9, 4:5 or 9:16.</p>
   </section>
 
   <section class="faces" aria-labelledby="faces-h">
     <div class="head">
-      <h2 id="faces-h">33 typefaces, ready to try</h2>
-      <p>Tap one to set the headings on this page in it. The app also uses 12 that come with your device, and any TTF or OTF you import.</p>
+      <h2 id="faces-h">33 typefaces, plus yours</h2>
+      <p>Tap one to see it in 3D, and the headings on this page change with it. The app also uses 12 that come with your device and any TTF or OTF you import. Pin your favourites to keep them first.</p>
     </div>
-    <div class="wall" role="group" aria-label="Typefaces"></div>
+    <div class="shelf">
+      <div class="wall" role="group" aria-label="Typefaces"></div>
+      <div class="solo"><canvas id="solo" role="img" aria-label="A glossy letter a. Drag to spin it."></canvas><p id="solo-name"></p></div>
+    </div>
   </section>
 
-  <section class="devices" aria-labelledby="dev-h">
-    <div class="shots">
-      <img class="ipad" src="/img/ipad-stage.webp" width="1400" height="1868" loading="lazy" alt="Typedeck on iPad: a purple slide with a psalm in two fonts, above a row of typefaces and sliders for size, weight and spacing.">
-      <img class="iphone" src="/img/iphone-explore.webp" width="720" height="1565" loading="lazy" alt="Typedeck on iPhone: the Explore screen, a grid of typefaces with search and filters.">
-    </div>
+  <section class="describe" aria-labelledby="dev-h">
+    <img class="object and" src="/img/and.webp" width="620" height="642" loading="lazy" alt="">
     <div class="beside">
       <h2 id="dev-h">Describe it, get three pairs</h2>
-      <p>Write what you’re making, such as a sunrise service or a café menu, and Typedeck suggests three pairs with sample words.</p>
+      <p class="lead">Write what you’re making, such as a wedding invitation or a café menu, and Typedeck suggests three pairs with sample words.</p>
       <p>On devices with Apple Intelligence turned on, the model on your device writes them, and it can make mistakes. On other devices, Typedeck uses its own built-in pairs.</p>
     </div>
+    <div class="phone"><img src="/img/iphone-describe.webp" width="900" height="1872" loading="lazy" alt="Typedeck on iPhone, suggesting font pairs for a wedding invitation. The first is Playfair Display with Montserrat."></div>
   </section>
 
   <section class="train" aria-labelledby="train-h">
+    <img class="object question" src="/img/question.webp" width="560" height="827" loading="lazy" alt="">
     <div class="head">
       <h2 id="train-h">Train your eye</h2>
       <p>Five short questions a day, and nine lessons on letter shapes, pairing and words on a big screen. Here’s one.</p>
@@ -100,17 +105,21 @@
   </section>
 </main>
 
-<section class="private" aria-labelledby="priv-h">
-  <h2 id="priv-h">Your work stays on your device</h2>
-  <p>Typedeck has no account, no ads and no tracking, and it collects no data. Fonts you import stay in the app unless you share them.</p>
-  <p><a href="/privacy">Read the privacy policy</a></p>
-</section>
-
-<footer>
-  <p>© 2026 Mark David Prado</p>
-  <nav aria-label="Footer"><a href="/privacy">Privacy</a><a href="/support">Support</a><a href="/fonts/OFL.txt">Font licences</a></nav>
-  <p class="marks">Apple, Apple Intelligence, App Store, iPad and iPhone are trademarks of Apple Inc.</p>
-</footer>
-<script src="/app.js" defer></script>
+<div class="end">
+  <section class="private" aria-labelledby="priv-h">
+    <div class="devices"><img class="ipad" src="/img/ipad-stage.webp" width="1300" height="1769" loading="lazy" alt="Typedeck on iPad: a purple slide with a line from a psalm in two fonts, above a row of typefaces."><img class="iphone" src="/img/iphone-pair.webp" width="820" height="1563" loading="lazy" alt="Typedeck on iPhone: a headline font and a text font on two blue cards."></div>
+    <div class="beside">
+      <h2 id="priv-h">Your work stays on your device</h2>
+      <p class="lead">No account, no ads and no tracking. Typedeck collects no data, and fonts you import stay in the app unless you share them.</p>
+      <p><a href="/privacy">Read the privacy policy</a></p>
+    </div>
+  </section>
+  <footer>
+    <p>© 2026 Mark David Prado</p>
+    <nav aria-label="Footer"><a href="/privacy">Privacy</a><a href="/support">Support</a><a href="/fonts/OFL.txt">Font licences</a></nav>
+    <p class="marks">Apple, Apple Intelligence, App Store, iPad and iPhone are trademarks of Apple Inc.</p>
+  </footer>
+</div>
+<script src="/app.js" type="module"></script>
 </body>
 </html>

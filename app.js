@@ -1,3 +1,5 @@
+import { Letters, shape } from '/letters.js';
+
 const $ = (s) => document.querySelector(s);
 const root = document.documentElement;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -39,6 +41,11 @@ const COLOURS = {
   Clay: ['#A63F28', '#FFF4EE', '#F8DACB', '#5A1D10'], Marigold: ['#F2B632', '#2A1C00', '#FFF0C9', '#3A2800'],
   Rose: ['#F1C4CB', '#4A1220', '#FBEBED', '#4A1220'], Black: ['#000000', '#FFFFFF', '#EDEDED', '#000000'],
 };
+// The two glossy letters, on each palette's deep colour.
+const GLOSS = {
+  Cobalt: ['#FF4A1F', '#FFFFFF'], Midnight: ['#FFB800', '#4F7BFF'], Plum: ['#FFB800', '#FF6F9F'], Forest: ['#FF6A3D', '#FBE9C8'],
+  Clay: ['#FFBE0B', '#FFE9DC'], Marigold: ['#FF3560', '#183DE0'], Rose: ['#D81E5B', '#FFFFFF'], Black: ['#FF4A1F', '#1FD472'],
+};
 const PAIRS = [
   ['Instrument Serif', 'Inter', 'Cobalt'], ['Fraunces', 'Space Grotesk', 'Clay'], ['Playfair Display', 'DM Sans', 'Forest'],
   ['Oswald', 'Lora', 'Marigold'], ['Bricolage Grotesque', 'DM Sans', 'Plum'], ['Newsreader', 'Plus Jakarta Sans', 'Midnight'],
@@ -52,6 +59,24 @@ const make = (html, id, act) => {
   b.type = 'button'; b.innerHTML = html; b.dataset.id = id; b.addEventListener('click', act);
   return b;
 };
+
+/* The pair in 3D */
+const slug = (name) => ({ 'Plus Jakarta Sans': 'plus-jakarta' })[name] || name.toLowerCase().replaceAll(' ', '-');
+const able = 'DecompressionStream' in window && !!document.createElement('canvas').getContext('webgl');
+const duo = able && new Letters($('#duo')), solo = able && new Letters($('#solo'));
+if (!able) { $('.plain').hidden = false; $('#duo').hidden = true; $('.solo').hidden = true; }
+function hold() {
+  if (!able) return;
+  const { headline, text, colour } = state, [a, g] = GLOSS[colour];
+  duo.show([
+    { name: 'a-' + slug(headline), colour: a, at: [-.86, .55, 0], size: 1.52, tilt: [.12, .42, .13] },
+    { name: 'g-' + slug(text), colour: g, at: [1.28, -.86, -.7], size: 1.4, tilt: [.1, -.42, -.12] },
+  ]).catch(() => {});
+  $('#duo').setAttribute('aria-label', `A glossy letter a in ${headline} and a letter g in ${text}. Drag to spin them.`);
+  $('#solo-name').textContent = headline;
+  if (near) solo.show([{ name: 'a-' + slug(headline), colour: '#1F47FF', at: [0, 0, 0], size: 1.98, tilt: [.14, .5, .1] }]).catch(() => {});
+}
+let near = false;
 
 /* The pair */
 const h1 = $('h1'), box = $('.fit');
@@ -72,8 +97,8 @@ function paint() {
   const set = (k, v) => root.style.setProperty(k, v);
   set('--display', `"${headline}"`); set('--display-weight', f.weight || 400); set('--display-track', (f.track || 0) + 'em');
   set('--text', `"${text}"`);
+  document.body.style.wordSpacing = text === 'Plus Jakarta Sans' ? '.07em' : '';
   ['--deep', '--on-deep', '--pale', '--on-pale'].forEach((k, i) => set(k, c[i]));
-  $('meta[name=theme-color]').content = c[0];
   const pick = $('#headline-font');
   if (![...pick.options].some((o) => o.value === headline)) pick.add(new Option(headline, headline));
   pick.value = headline; $('#text-font').value = text;
@@ -82,8 +107,20 @@ function paint() {
     : f.script ? `${headline} is a script, so it needs room and few words. ${text} ${FONTS[text].trait}, and carries the rest.`
     : `${headline} ${f.trait}. ${text} ${FONTS[text].trait}, so each has a clear job.`;
   press($('.swatches'), colour); press($('.wall'), headline);
-  seam(); fit();
+  seam(); fit(); hold(); tint();
 }
+
+/* The browser's own bars take the colour of the section behind them. */
+let under = $('.deep');
+function tint() {
+  const c = getComputedStyle(under).backgroundColor;
+  document.body.style.backgroundColor = c; $('meta[name=theme-color]').content = c;
+}
+const bars = new IntersectionObserver((seen) => {
+  for (const e of seen) if (e.isIntersecting) under = e.target;
+  tint();
+}, { rootMargin: '0px 0px -99% 0px' });
+document.querySelectorAll('.deep, .pale, main > section, .end').forEach((s) => bars.observe(s));
 
 const ready = (...names) => Promise.race([
   Promise.all(names.map((n) => document.fonts.load(`${FONTS[n].weight || 400} 40px "${n}"`))),
@@ -116,6 +153,7 @@ $('.shuffle').addEventListener('click', (e) => {
   const [headline, text, colour] = PAIRS[at], b = e.currentTarget;
   change({ headline, text, colour }, b);
   const [h, t] = PAIRS[(at + 1) % PAIRS.length]; ready(h, t);
+  if (able) for (const n of ['a-' + slug(h), 'g-' + slug(t)]) shape(n).catch(() => {});
 });
 
 /* Typefaces. Their files load only when the wall is close. */
@@ -126,10 +164,9 @@ for (const name of Object.keys(FONTS)) {
 }
 new IntersectionObserver(([e], me) => {
   if (!e.isIntersecting) return;
-  me.disconnect();
+  me.disconnect(); near = true; hold();
   for (const b of $('.wall').children) { b.style.fontFamily = `"${b.dataset.id}"`; b.style.fontWeight = FONTS[b.dataset.id].script ? 400 : 500; }
-}, { rootMargin: '900px' }).observe($('.wall'));
-
+}, { rootMargin: '700px' }).observe($('.wall'));
 /* Stage */
 const SCENES = {
   Meadow: '1C0B22 2A0F33 1A0A20 4B1652 5C2068 3A1346 6B4A1F 7E2A86 4A3A1C', Dusk: '0E1238 171747 0B0F2E 2C1F5C 4A2563 241A50 A34A3C C76A3A 7A2F4A',
@@ -147,11 +184,11 @@ const READY = [
   { main: 'Cormorant Garamond', script: 'Great Vibes', weight: 500, size: 1.15 },
   { main: 'Plus Jakarta Sans', script: 'Caveat', weight: 600, size: 1.35, accent: 600 },
 ];
-const slide = $('#slide'), words = $('#words'), verse = $('#verse');
+const slide = $('#slide'), board = $('#board'), words = $('#words'), verse = $('#verse');
 let accents = new Set([6]), scene;
 
 function fitWords() {
-  let low = 14, high = slide.clientWidth * .13;
+  let low = 14, high = board.clientWidth * .13;
   while (high - low > .5) {
     const size = (low + high) / 2;
     words.style.fontSize = size + 'px';
@@ -197,6 +234,7 @@ for (const [name, hex] of Object.entries(SCENES)) {
 function setScene(name) {
   scene = SCENES[name].split(' ').map((x) => [0, 2, 4].map((i) => parseInt(x.slice(i, i + 2), 16)));
   const pale = name === 'Dawn' || name === 'Mist';
+  slide.style.backgroundColor = '#' + SCENES[name].split(' ')[1]; if (under === slide) tint();
   slide.style.setProperty('--on-slide', pale ? '#0D1429' : '#fff'); slide.style.setProperty('--shade', pale ? 0 : .35);
   press($('.scenes'), name); draw(performance.now());
 }
@@ -224,15 +262,15 @@ function tick(now) {
 }
 new IntersectionObserver(([e]) => { if (e.isIntersecting && !seen) { seen = true; requestAnimationFrame(tick); } else if (!e.isIntersecting) seen = false; }).observe(slide);
 
-let spot = { x: 50, y: 82 }, grip;
+let spot = { x: 50, y: 88 }, grip;
 function place(x, y) {
-  const w = verse.offsetWidth / slide.clientWidth * 50 + 1, h = verse.offsetHeight / slide.clientHeight * 50 + 2;
+  const w = verse.offsetWidth / board.clientWidth * 50, h = verse.offsetHeight / board.clientHeight * 50;
   spot = { x: Math.min(100 - w, Math.max(w, x)), y: Math.min(100 - h, Math.max(h, y)) };
   if (Math.abs(spot.x - 50) < 1.5) spot.x = 50;
   verse.style.setProperty('--vx', spot.x + '%'); verse.style.setProperty('--vy', spot.y + '%');
 }
 verse.addEventListener('pointerdown', (e) => { verse.setPointerCapture(e.pointerId); grip = { x: e.clientX, y: e.clientY, from: { ...spot } }; });
-verse.addEventListener('pointermove', (e) => { if (grip) place(grip.from.x + (e.clientX - grip.x) / slide.clientWidth * 100, grip.from.y + (e.clientY - grip.y) / slide.clientHeight * 100); });
+verse.addEventListener('pointermove', (e) => { if (grip) place(grip.from.x + (e.clientX - grip.x) / board.clientWidth * 100, grip.from.y + (e.clientY - grip.y) / board.clientHeight * 100); });
 for (const end of ['pointerup', 'pointercancel']) verse.addEventListener(end, () => { grip = null; });
 verse.addEventListener('keydown', (e) => {
   const step = { ArrowLeft: [-3, 0], ArrowRight: [3, 0], ArrowUp: [0, -3], ArrowDown: [0, 3] }[e.key];
@@ -269,7 +307,7 @@ function askNext() {
 }
 $('#next').addEventListener('click', () => { asked++; askNext(); $('.answers button').focus({ preventScroll: true }); });
 
-setScene('Meadow'); write(); setReady(READY[0]); place(50, 82); askNext(); paint();
+setScene('Meadow'); write(); setReady(READY[0]); place(50, 88); askNext(); paint();
 document.fonts.ready.then(() => { seam(); fit(); fitWords(); });
 let wait;
 addEventListener('resize', () => { cancelAnimationFrame(wait); wait = requestAnimationFrame(() => { seam(); fit(); fitWords(); place(spot.x, spot.y); }); });
