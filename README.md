@@ -6,7 +6,7 @@ Live at https://typedeck-app.vercel.app
 
 Plain HTML, CSS and JavaScript with no build step. `app.js` runs the page and `letters.js` draws the 3D letters with WebGL. Each file in `letters/` is one letter, shaped from that font's outline.
 
-Publish with `npx vercel deploy --prod`. To preview it:
+A push to `main` publishes it on Vercel. To preview it:
 
 ```bash
 npx vercel dev
