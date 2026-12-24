@@ -18,4 +18,6 @@ The fonts in `fonts/` use the SIL Open Font License 1.1. Their copyright notices
 
 The shuffle icon is from Hugeicons, under the licence in `img/hugeicons-license.txt`.
 
+The App Store badge in `img/app-store.svg` is Apple’s, used unmodified under its marketing guidelines.
+
 Everything else is © 2026 Mark David Prado.
